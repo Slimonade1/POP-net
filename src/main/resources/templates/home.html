@@ -18,8 +18,10 @@
             <ul class="problems" th:unless="${#lists.isEmpty(problems)}">
                 <li class="problem" th:each="problem : ${problems}" th:classappend="${'status--' + problem.status().css()}">
                     <div class="problem__head">
-                        <a class="button button--ghost button--small" th:href="@{/services/{slug}(slug=${problem.slug()})}"
-                           th:text="${problem.name()}">Reset Password</a>
+                        <a class="button button--ghost button--small service-link" th:href="@{/services/{slug}(slug=${problem.slug()})}">
+                            <span class="service-link__name" th:text="${problem.name()}">Reset Password</span>
+                            <span class="service-link__view">view details</span>
+                        </a>
                         <span class="problem__status"><svg th:replace="~{fragments/icons :: icon(${problem.status().icon()})}"></svg><th:block
                                 th:text="${problem.status().label()}">Down</th:block></span>
                         <span class="problem__since" th:text="${problem.since()}">Since 14:25, 12 min</span>
@@ -55,8 +57,10 @@
                 <ul class="rows">
                     <li class="row" th:each="row : ${group.rows()}" th:classappend="${'status--' + row.status().css()}">
                         <div class="row__name">
-                            <a class="button button--ghost button--small" th:href="@{/services/{slug}(slug=${row.slug()})}"
-                               th:text="${row.name()}">POP Print</a>
+                            <a class="button button--ghost button--small service-link" th:href="@{/services/{slug}(slug=${row.slug()})}">
+                                <span class="service-link__name" th:text="${row.name()}">POP Print</span>
+                                <span class="service-link__view">view details</span>
+                            </a>
                         </div>
                         <div th:replace="~{fragments/layout :: strip(${row})}"></div>
                         <span class="row__uptime"
