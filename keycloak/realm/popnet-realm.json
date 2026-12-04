@@ -38,12 +38,12 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
-        "http://localhost:8080/login/oauth2/code/keycloak",
-        "https://status.test.pop.dk/auth"
+        "https://status.test.pop.dk/login/oauth2/code/keycloak",
+        "http://localhost:8080/login/oauth2/code/keycloak"
       ],
       "webOrigins": [
-        "http://localhost:8080",
-        "https://status.test.pop.dk"
+        "https://status.test.pop.dk",
+        "http://localhost:8080"
       ],
       "defaultClientScopes": [
         "groups"
