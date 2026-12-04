@@ -26,13 +26,17 @@ public class ScriptCheckService {
     }
 
     public void add(long serviceId, String scriptKey, int intervalSeconds) {
+        add(serviceId, scriptKey, intervalSeconds, false);
+    }
+
+    void add(long serviceId, String scriptKey, int intervalSeconds, boolean enabled) {
         if (!INTERVALS.contains(intervalSeconds)) {
             throw new IllegalArgumentException("Choose one of the listed check intervals.");
         }
         var service = services.findById(serviceId).orElseThrow();
         validate(service, scriptKey);
         try {
-            checks.add(serviceId, scriptKey, intervalSeconds);
+            checks.add(serviceId, scriptKey, intervalSeconds, enabled);
         } catch (DuplicateKeyException e) {
             throw new IllegalArgumentException("This service already has a script check.");
         }

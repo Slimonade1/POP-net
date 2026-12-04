@@ -30,9 +30,9 @@ public class ScriptCheckRepository {
                 }).list().stream().collect(Collectors.toMap(ScriptCheck::serviceId, Function.identity()));
     }
 
-    public void add(long serviceId, String scriptKey, int intervalSeconds) {
-        jdbc.sql("INSERT INTO script_checks (service_id, script_key, interval_seconds, revision) VALUES (?, ?, ?, ?)")
-                .params(serviceId, scriptKey, intervalSeconds, UUID.randomUUID().toString()).update();
+    public void add(long serviceId, String scriptKey, int intervalSeconds, boolean enabled) {
+        jdbc.sql("INSERT INTO script_checks (service_id, script_key, interval_seconds, enabled, revision) VALUES (?, ?, ?, ?, ?)")
+                .params(serviceId, scriptKey, intervalSeconds, enabled, UUID.randomUUID().toString()).update();
     }
 
     public boolean setEnabled(ScriptCheck check, boolean enabled) {

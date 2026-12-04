@@ -109,7 +109,8 @@ public class LiveData implements StatusSource {
         Instant checked = monitoring.getLastChecked().get(service.id());
         return new ServiceView(service.id(), service.name(), slug, service.isWeb() || service.isIcmp(),
                 monitoring.getLiveLatencies().get(service.id()), incidents(history),
-                checked == null ? null : checked.atZone(StatusPages.ZONE));
+                checked == null ? null : checked.atZone(StatusPages.ZONE),
+                history.isEmpty() ? Status.WAITING : null, 20);
     }
 
     static List<Incident> incidents(List<StatusLog> history) {

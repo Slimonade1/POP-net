@@ -20,8 +20,15 @@ failures are handled independently. Webhook URLs and response bodies are not log
 
 ## Script checks
 
+Use **Admin → Services → Add service** to register a Ping, HTTP, or Script check.
+Enter a hostname or IP address for Ping, or a full URL for HTTP. For Script,
+choose an installed script and an interval. Supply a target if the script
+expects a hostname or IP address. A new service shows **Awaiting check** until
+the monitor records its first result.
+
 Open **Admin → Script checks** to pick a service, an installed script, and an
-interval of 20 seconds, 1 minute, or 5 minutes. An assignment starts paused.
+interval of 20 seconds, 1 minute, or 5 minutes. An assignment added on this page
+starts paused.
 Enable it to run the script in the monitor’s regular rounds. Pausing stops
 monitoring for that service. Removing the assignment resumes its original check
 if configured. The page shows the time, outcome, and message of the last run.

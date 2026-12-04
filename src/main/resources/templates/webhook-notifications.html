@@ -6,7 +6,8 @@
     <header th:replace="~{fragments/layout :: adminHeader('webhooks')}"></header>
     <main class="admin">
         <h1 class="admin__title">Webhook notifications</h1>
-        <p class="lede">Send service status changes to Slack or Discord.</p>
+        <p class="lede">Send service status changes to Slack or Discord.<br>
+            An enabled webhook sends an alert when a monitored service changes status, such as when it goes down or recovers.</p>
         <p class="alert status--down" th:if="${error}" role="alert" th:text="${error}"></p>
         <p class="notice" th:if="${success}" role="status" th:text="${success}"></p>
 
@@ -86,7 +87,7 @@
             </article>
         </section>
         <p>Delivery failures are reported in the application logs with the destination ID, provider and affected service.
-            Alerts are attempted on status changes; routine checks do not resend failed alerts.</p>
+            Routine checks do not retry failed alerts.</p>
     </main>
 </div>
 <script th:src="@{/js/admin.js}" defer></script>
