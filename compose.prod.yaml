@@ -4,6 +4,7 @@ services:
     command: start --import-realm
     restart: unless-stopped
     mem_limit: 580m
+    memswap_limit: 580m
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
@@ -28,6 +29,7 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     mem_limit: 512m
+    memswap_limit: 512m
     command: >
       --innodb-buffer-pool-size=128M
       --innodb-log-buffer-size=8M
@@ -51,7 +53,11 @@ services:
   app:
     build: .
     mem_limit: 384m
+    memswap_limit: 384m
     restart: unless-stopped
+    volumes:
+      - ./app.jar:/app/app.jar:ro
+      - ./scripts:/app/scripts:ro
     extra_hosts:
       - "status.test.pop.dk:host-gateway"
     env_file:
