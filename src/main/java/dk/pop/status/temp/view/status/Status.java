@@ -3,6 +3,8 @@ package dk.pop.status.temp.view.status;
 import java.util.Collection;
 
 public enum Status {
+    PAUSED('p', "Monitoring paused", "paused", null),
+    WAITING('w', "Awaiting check", "waiting", null),
     WORKING('o', "Working", "operational", null),
     SICK('s', "Having problems", "sick", "triangle-alert"),
     DOWN('d', "Down", "down", "circle-x");
@@ -33,6 +35,14 @@ public enum Status {
 
     public String icon() {
         return icon;
+    }
+
+    public boolean isProblem() {
+        return this == DOWN || this == SICK;
+    }
+
+    public boolean hasCurrentResult() {
+        return this != PAUSED && this != WAITING;
     }
 
     public static Status worst(Collection<Status> statuses) {

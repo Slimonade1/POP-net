@@ -18,7 +18,29 @@ Delivery failures appear in the application logs, including the destination ID,
 provider, affected service and HTTP status or error type. Email and webhook
 failures are handled independently. Webhook URLs and response bodies are not logged.
 
-## Local script check example
+## Script checks
+
+Open **Admin → Script checks** to pick a service, an installed script, and an
+interval of 20 seconds, 1 minute, or 5 minutes. An assignment starts paused.
+Enable it to run the script in the monitor’s regular rounds. Pausing stops
+monitoring for that service. Removing the assignment resumes its original check
+if configured. The page shows the time, outcome, and message of the last run.
+
+A server maintainer can install a readable `.sh` file in the approved scripts
+folder (`scripts/` by default, or set `MONITORING_SCRIPTS_DIR`). Only the
+maintainer should be able to write to that folder. Inside Docker the folder
+must be available to the app container, for example as a read-only mount.
+Run the app with limited permissions, since scripts run with those same
+permissions.
+
+Scripts run once under Bash with a 10-second limit. Exit with `0` for success
+or nonzero for failure, and print one short diagnostic line without secrets.
+Keep scripts non-interactive, read-only and free of background tasks. The
+monitor passes the hostname or IP from the selected service’s HTTP or ICMP
+target as the first argument when available. `check-ping.sh` requires one of
+those targets. Failures still use the service’s retry threshold.
+
+### Existing script targets
 
 `scripts/check-ping.sh` performs one ping to `1.1.1.1`, prints a short message,
 and exits with `0` for success or `1` for failure. It requires the Linux/BusyBox

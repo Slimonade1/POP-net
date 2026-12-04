@@ -7,9 +7,18 @@ import java.util.Locale;
 import java.util.Optional;
 
 public record ServiceView(Long id, String name, String slug, boolean hasLatency, Integer latencyMs,
-                          List<Incident> incidents, ZonedDateTime checkedAt) {
+                          List<Incident> incidents, ZonedDateTime checkedAt,
+                          Status monitoringStatus, int intervalSeconds) {
+
+    public ServiceView(Long id, String name, String slug, boolean hasLatency, Integer latencyMs,
+                       List<Incident> incidents, ZonedDateTime checkedAt) {
+        this(id, name, slug, hasLatency, latencyMs, incidents, checkedAt, null, 20);
+    }
 
     public Status current() {
+        if (monitoringStatus != null) {
+            return monitoringStatus;
+        }
         return Status.worst(incidents.stream().filter(Incident::ongoing).map(Incident::status).toList());
     }
 

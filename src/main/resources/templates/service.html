@@ -17,8 +17,8 @@
         <h1 class="page-title" th:text="${row.name()}">POP Print</h1>
         <p class="empty" th:if="${example}">Example status preview: this page uses demonstration data.</p>
         <p class="now"><span class="now__status"><th:block th:if="${row.status().icon() != null}"><svg th:replace="~{fragments/icons :: icon(${row.status().icon()})}"></svg></th:block><th:block
-                th:text="${row.status().label() + ' now'}">Having problems now</th:block></span><th:block
-                th:text="${nowText}">, answering in 119 ms.</th:block> <span class="now__checked" th:text="${checkedText}">Last checked at 15:45:20, 12 s ago.</span></p>
+                th:text="${row.status().hasCurrentResult() ? row.status().label() + ' now' : row.status().label()}">Having problems now</th:block></span><th:block
+                th:if="${row.status().hasCurrentResult()}" th:text="${nowText}">, answering in 119 ms.</th:block> <span class="now__checked" th:text="${checkedText}">Last checked at 15:45:20, 12 s ago.</span></p>
         <a class="row__note now__note" th:if="${row.note() != null}" th:href="${row.noteId() != null ? '#' + row.noteId() : null}"
            th:title="${row.note()}" th:text="${row.note()}">Answering slowly.</a>
 
@@ -49,7 +49,7 @@
                 </svg>
             </div>
             <p class="empty" th:unless="${service.hasLatency()}">
-                This service is checked from inside the network, so it has no response time.
+                No response time is shown for this check.
             </p>
             <div th:replace="~{fragments/layout :: strip(${row})}"></div>
             <div class="axis" aria-hidden="true"><span data-axis-start th:text="${axisStart}">Thu 22 Oct</span><span>Now</span></div>

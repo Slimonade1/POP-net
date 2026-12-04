@@ -3,6 +3,7 @@ package dk.pop.status.temp.services;
 import dk.pop.status.temp.domain.ServiceEntity;
 import dk.pop.status.temp.domain.StatusLog;
 import dk.pop.status.temp.repository.ResponseTimeRepository;
+import dk.pop.status.temp.repository.ScriptCheckRepository;
 import dk.pop.status.temp.repository.ServiceEntityRepository;
 import dk.pop.status.temp.repository.StatusLogRepository;
 import dk.pop.status.temp.utils.UnitOfWork.UnitOfWorkException;
@@ -32,7 +33,8 @@ class StatusMonitoringNotificationTest {
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
-        monitor = new StatusMonitoringService(services, logs, new HealthStatusTracker(), notifications, responseTimes);
+        monitor = new StatusMonitoringService(services, logs, new HealthStatusTracker(), notifications, responseTimes,
+                mock(ScriptCheckRepository.class), mock(ScriptCheckRunner.class));
         previous = (Map<Long, String>) ReflectionTestUtils.getField(monitor, "previousStatuses");
         previous.put(printer.id(), "healthy");
     }
