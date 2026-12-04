@@ -5,15 +5,19 @@
 <div class="page">
     <header th:replace="~{fragments/layout :: adminHeader('diagnostics')}"></header>
     <main class="admin">
-        <h1 class="admin__title">Services</h1>
+        <div class="admin-section__head">
+            <h1 class="admin__title">Services</h1>
+            <a class="button button--primary" th:href="@{/admin/services/new}">Add service</a>
+        </div>
         <p class="lede">Services that are down come first. Open one to see its history or write a note for visitors.</p>
+        <p class="notice" th:if="${success}" role="status" th:text="${success}"></p>
         <p class="empty" th:if="${#lists.isEmpty(services)}">No services configured.</p>
         <ul class="diagnostics">
             <li class="diagnostic" th:each="service : ${services}"
                 th:with="log=${latestLogs[service.id]}, down=${log != null and log.status == 'down'}, noted=${noteText.containsKey(service.id)}"
                 th:classappend="${down ? 'status--down' : ''}">
                 <a class="diagnostic__name" th:href="@{/admin/services/{id}(id=${service.id})}" th:text="${service.name}">POP Print</a>
-                <span class="diagnostic__status" th:if="${log == null}">Not checked</span>
+                <span class="diagnostic__status" th:if="${log == null}">Awaiting check</span>
                 <span class="diagnostic__status" th:if="${log != null and !down}">Working</span>
                 <span class="diagnostic__status" th:if="${down}">Down since <time th:datetime="|${log.date}T${log.time}|"
                         th:text="|${log.day()}, ${log.clock()}|">Thu 5 Nov, 10:30</time></span>

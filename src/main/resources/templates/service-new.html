@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Add service, POP status')}"></head>
+<body>
+<div class="page">
+    <header th:replace="~{fragments/layout :: adminHeader('diagnostics')}"></header>
+    <main class="admin">
+        <p class="back"><a class="button button--ghost button--small" th:href="@{/admin/services}">All services</a></p>
+        <h1 class="admin__title">Add service</h1>
+        <p class="lede">The service appears on the public status page once saved. Monitoring starts in the next check round.</p>
+
+        <form class="compose" method="post" th:action="@{/admin/services}" th:object="${serviceForm}" data-service-form>
+            <p class="alert status--down" role="alert" th:if="${#fields.hasGlobalErrors()}"
+               th:errors="*{global}">Check the service settings.</p>
+            <div class="field-stack">
+                <div class="field">
+                    <label class="field__label" for="name">Name</label>
+                    <input class="input" type="text" th:field="*{name}" maxlength="255" required>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="checkType">Check type</label>
+                    <select class="input" th:field="*{checkType}" required aria-describedby="check-type-help">
+                        <option value="PING">Ping</option>
+                        <option value="HTTP">HTTP</option>
+                        <option value="SCRIPT">Script</option>
+                    </select>
+                    <div class="empty" id="check-type-help" aria-live="polite">
+                        <div data-check-description="PING"><strong>Ping</strong> checks whether a device responds at
+                            its hostname or IP address. Use it to check whether a router, mesh point, or printer is reachable.</div>
+                        <div data-check-description="HTTP"><strong>HTTP</strong> checks whether a web page or health
+                            endpoint returns a successful response or a redirect.</div>
+                        <div data-check-description="SCRIPT"><strong>Script</strong> runs an installed script and uses
+                            its exit code as the result. Use it for checks such as whether a print queue is working.</div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="target">Check target</label>
+                    <input class="input" type="text" th:field="*{target}" maxlength="511" aria-describedby="target-help">
+                    <p class="empty" id="target-help">For Ping, enter a hostname or IP address. For HTTP, enter a full URL.
+                        For Script, enter a hostname, IP address or URL if the script needs a host.</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="retryThreshold">Failed checks before marking down</label>
+                    <input class="input" type="number" th:field="*{retryThreshold}" min="1" required>
+                </div>
+                <div data-script-options>
+                    <div class="field-stack">
+                        <div class="field">
+                            <label class="field__label" for="scriptKey">Script</label>
+                            <select class="input" th:field="*{scriptKey}">
+                                <option value="">Choose an installed script</option>
+                                <option th:each="script : ${scripts}" th:value="${script}" th:text="${script}"></option>
+                            </select>
+                            <p class="empty" th:if="${#lists.isEmpty(scripts)}">Ask your server maintainer to install a script first.</p>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" for="intervalSeconds">Script interval</label>
+                            <select class="input" th:field="*{intervalSeconds}">
+                                <option th:each="interval : ${intervals}" th:value="${interval}"
+                                        th:text="${interval == 20 ? '20 seconds' : (interval == 60 ? '1 minute' : '5 minutes')}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="compose__foot">
+                <a class="button button--ghost" th:href="@{/admin/services}">Cancel</a>
+                <button class="button button--primary" type="submit">Add service</button>
+            </div>
+        </form>
+    </main>
+</div>
+<script th:src="@{/js/admin.js}" defer></script>
+</body>
+</html>

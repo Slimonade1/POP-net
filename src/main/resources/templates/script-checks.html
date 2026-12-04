@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Script checks, POP status')}"></head>
+<body>
+<div class="page">
+    <header th:replace="~{fragments/layout :: adminHeader('scripts')}"></header>
+    <main class="admin">
+        <h1 class="admin__title">Script checks</h1>
+        <p class="lede">Assign an installed script to a service. Each service can have one script check.</p>
+        <p class="alert status--down" th:if="${error}" role="alert" th:text="${error}"></p>
+        <p class="notice" th:if="${success}" role="status" th:text="${success}"></p>
+        <p th:if="${#lists.isEmpty(scripts)}">No scripts are installed. Ask your server maintainer to install one.</p>
+
+        <form class="compose" method="post" th:action="@{/admin/scripts}" th:unless="${#lists.isEmpty(scripts)}">
+            <h2 class="section-title">Add a script check</h2>
+            <div class="field-stack">
+                <div class="field">
+                    <label class="field__label" for="script-service">Service</label>
+                    <select class="input" id="script-service" name="serviceId" required>
+                        <option value="">Choose a service</option>
+                        <option th:each="service : ${services}" th:unless="${assignments.containsKey(service.id)}"
+                                th:value="${service.id}" th:text="${service.name}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="script-key">Script</label>
+                    <select class="input" id="script-key" name="scriptKey" required>
+                        <option th:each="script : ${scripts}" th:value="${script}" th:text="${script}"></option>
+                    </select>
+                    <p class="empty">The ping script uses the service’s configured hostname or IP address.</p>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="script-interval">Check interval</label>
+                    <select class="input" id="script-interval" name="intervalSeconds" required>
+                        <option th:each="interval : ${intervals}" th:value="${interval}"
+                                th:text="${interval < 60 ? interval + ' seconds' : interval / 60 + (interval == 60 ? ' minute' : ' minutes')}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="compose__foot">
+                <span>Adding an assignment pauses monitoring for this service until you enable it.</span>
+                <button class="button button--primary" type="submit">Add script check</button>
+            </div>
+        </form>
+
+        <section class="admin-section" aria-labelledby="script-assignments-title">
+            <h2 class="section-title" id="script-assignments-title">Assigned checks</h2>
+            <p class="empty" th:if="${assignments.isEmpty()}">No script checks are assigned.</p>
+            <th:block th:each="service : ${services}" th:with="check=${assignments[service.id]}">
+                <article class="panel" th:if="${check != null}">
+                    <div class="admin-section__head">
+                        <h3><a th:href="@{/admin/services/{id}(id=${service.id})}" th:text="${service.name}">Service</a></h3>
+                        <span th:text="${check.enabled ? 'Enabled' : 'Paused'}">Paused</span>
+                    </div>
+                    <p><code th:text="${check.scriptKey}">check-ping.sh</code>
+                        <span th:text="${check.intervalSeconds < 60 ? 'Every ' + check.intervalSeconds + ' seconds' : 'Every ' + check.intervalSeconds / 60 + (check.intervalSeconds == 60 ? ' minute' : ' minutes')}"></span></p>
+                    <p class="alert status--down" th:unless="${scripts.contains(check.scriptKey)}">This script is missing from the installed scripts folder.</p>
+                    <p th:if="${check.lastCheckedAt == null and check.enabled}">Waiting for the first run.</p>
+                    <p th:if="${check.lastCheckedAt != null}">
+                        <strong th:text="${check.lastExitOk == true ? 'Last check passed' : 'Last check failed'}"></strong>
+                        <time th:datetime="${check.lastCheckedAt}" th:text="${check.lastCheckedAt}"></time>
+                        <span th:text="${check.lastMessage}"></span>
+                    </p>
+                    <div class="admin-section__head">
+                        <form method="post" th:action="@{/admin/scripts/{id}/enabled(id=${service.id})}">
+                            <input type="hidden" name="enabled" th:value="${!check.enabled}">
+                            <button class="button button--primary button--small" type="submit"
+                                    th:text="${check.enabled ? 'Pause' : 'Enable'}">Enable</button>
+                        </form>
+                        <form method="post" th:action="@{/admin/scripts/{id}/delete(id=${service.id})}"
+                              data-confirm="Remove this assignment and return to the original check?">
+                            <button class="button button--ghost button--small button--danger" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </article>
+            </th:block>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/admin.js}" defer></script>
+</body>
+</html>

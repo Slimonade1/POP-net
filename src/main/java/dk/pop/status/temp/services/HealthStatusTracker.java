@@ -15,6 +15,10 @@ public class HealthStatusTracker {
         effectiveStatuses.putIfAbsent(serviceId, status);
     }
 
+    public void resetFailures(long serviceId) {
+        consecutiveFailures.remove(serviceId);
+    }
+
     public String recordResult(ServiceEntity service, boolean healthy) {
         if (healthy) {
             consecutiveFailures.remove(service.id());

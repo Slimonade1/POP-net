@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.url=jdbc:h2:mem:status-note-tests;MODE=MySQL;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
-        "spring.sql.init.schema-locations=classpath:migrations/0000.sql",
+        "spring.sql.init.schema-locations=classpath:migrations/0000.sql,classpath:migrations/0005_script_checks.sql",
         "notifications.email.enabled=false",
         "example-data=false"
 })
@@ -70,6 +70,22 @@ class StatusNoteIntegrationTest {
                 INSERT INTO status_logs (service_id, status, date, time, message)
                 VALUES (901, 'down', '2026-11-05', '10:30:00', 'Private diagnostic: connection refused')
                 """);
+    }
+
+    @Test
+    void pausedScriptChecksAreNotShownAsCurrentOutages() throws Exception {
+        jdbc.update("""
+                INSERT INTO script_checks (service_id, script_key, interval_seconds, revision)
+                VALUES (901, 'check-ping.sh', 60, 'test-revision')
+                """);
+
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Monitoring paused")))
+                .andExpect(content().string(not(containsString("Print server is down"))));
+        mvc.perform(get("/services/print-server"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Monitoring paused")));
     }
 
     @Test

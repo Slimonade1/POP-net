@@ -54,6 +54,9 @@ notifications:
   email:
     enabled: ${EMAIL_NOTIFICATIONS_ENABLED:true}
 example-data: ${EXAMPLE_DATA:false}
+monitoring:
+  scripts:
+    directory: ${MONITORING_SCRIPTS_DIR:scripts}
 
 # Deprecated as moved to SQL database
 #app:

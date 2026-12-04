@@ -69,7 +69,7 @@ public class StatusPages {
                 .toList();
         List<Row> problems = groups.stream()
                 .flatMap(group -> group.rows().stream())
-                .filter(row -> row.status() != Status.WORKING)
+                .filter(row -> row.status().isProblem())
                 .sorted(Comparator.comparing(Row::status).reversed())
                 .toList();
 
@@ -87,6 +87,7 @@ public class StatusPages {
 
         List<Problem> details = sources.stream()
                 .flatMap(group -> group.services().stream())
+                .filter(service -> service.current().hasCurrentResult())
                 .flatMap(service -> service.ongoing().stream().map(incident -> problem(service, incident, now)))
                 .sorted(Comparator.comparing(Problem::status).reversed())
                 .toList();
@@ -94,7 +95,9 @@ public class StatusPages {
         model.addAttribute("groups", groups);
         model.addAttribute("problems", details);
         model.addAttribute("overall", Status.worst(problems.stream().map(Row::status).toList()));
-        model.addAttribute("headline", headline(problems));
+        boolean incomplete = groups.stream().flatMap(group -> group.rows().stream())
+                .anyMatch(row -> !row.status().hasCurrentResult());
+        model.addAttribute("headline", problems.isEmpty() && incomplete ? "No current outages reported." : headline(problems));
         model.addAttribute("checkedAt", lastCheck(sources).map(SECONDS::format).orElse(null));
         model.addAttribute("days", days(entries, now));
         addCommon(model, now);
@@ -186,7 +189,8 @@ public class StatusPages {
 
     private static boolean stale(ServiceView service) {
         return service.checkedAt() != null
-                && Duration.between(service.checkedAt(), ZonedDateTime.now(ZONE)).compareTo(STALE) > 0;
+                && Duration.between(service.checkedAt(), ZonedDateTime.now(ZONE))
+                        .compareTo(STALE.plusSeconds(Math.max(0, service.intervalSeconds() - 20))) > 0;
     }
 
     private static Row row(ServiceView service, ZonedDateTime now, StatusSource source) {
@@ -211,10 +215,11 @@ public class StatusPages {
             json.put("summary", incident.summary());
             return json;
         }).toList();
-        Optional<Incident> ongoing = service.ongoing();
-        String note = ongoing.map(Incident::summary)
-                .orElse(stale(service) ? "Not checked since " + TIME.format(service.checkedAt()) + "." : null);
-        return new Row(service.name(), service.slug(), service.current(), note,
+        Status current = service.current();
+        Optional<Incident> ongoing = current.hasCurrentResult() ? service.ongoing() : Optional.empty();
+        String note = ongoing.map(Incident::summary).orElseGet(() ->
+                current.hasCurrentResult() && stale(service) ? "Not checked since " + TIME.format(service.checkedAt()) + "." : null);
+        return new Row(service.name(), service.slug(), current, note,
                 ongoing.map(incident -> anchor(service, incident)).orElse(null), cells,
                 service.uptime(DEFAULT, now), Json.of(uptimes), Json.of(patterns), Json.of(incidents), Json.of(latencies),
                 checked(service), service.hasLatency(), source.latencyNow(service, now));
